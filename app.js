@@ -222,6 +222,30 @@ async function loadHome() {
 
     const currentYear =
         new Date().getFullYear();
+   const currentDate = new Date();
+
+const christmasSeason =
+    currentDate.getMonth() === 10 ||
+    currentDate.getMonth() === 11 ||
+    (
+        currentDate.getMonth() === 0 &&
+        currentDate.getDate() <= 7
+    );
+
+const christmasMoviesSection =
+    christmasMovies?.closest(".content-section");
+
+const christmasTVSection =
+    christmasTV?.closest(".content-section");
+
+// Hide both sections until their data has loaded.
+if (christmasMoviesSection) {
+    christmasMoviesSection.style.display = "none";
+}
+
+if (christmasTVSection) {
+    christmasTVSection.style.display = "none";
+}
 
 
     const [
@@ -445,6 +469,53 @@ async function loadHome() {
         recent?.results || []
     );
 
+   // CHRISTMAS CATALOGUE
+
+if (
+    christmasSeason &&
+    christmasMovies &&
+    christmasTV
+) {
+    const [
+        christmasMovieData,
+        christmasTVData
+    ] = await Promise.all([
+
+        tmdbRequest(
+            "/discover/movie",
+            {
+                with_keywords: "207317",
+                sort_by: "popularity.desc"
+            }
+        ),
+
+        tmdbRequest(
+            "/discover/tv",
+            {
+                with_keywords: "207317",
+                sort_by: "popularity.desc"
+            }
+        )
+
+    ]);
+
+    const movies =
+        christmasMovieData?.results || [];
+
+    const shows =
+        christmasTVData?.results || [];
+
+    renderMovieRow(christmasMovies, movies);
+    renderMovieRow(christmasTV, shows);
+
+    if (christmasMoviesSection && movies.length) {
+        christmasMoviesSection.style.display = "";
+    }
+
+    if (christmasTVSection && shows.length) {
+        christmasTVSection.style.display = "";
+    }
+}
 
     /* HERO */
 
