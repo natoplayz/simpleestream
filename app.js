@@ -230,7 +230,7 @@ async function loadHome() {
     christmasTVData,
     trending,
     topRated,
-    recent
+    recent,
 
         trendingMoviesData,
         trendingTVData,
