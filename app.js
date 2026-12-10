@@ -225,10 +225,12 @@ async function loadHome() {
 
 
     const [
-        popular,
-        trending,
-        topRated,
-        recent,
+    popular,
+    christmasMovieData,
+    christmasTVData,
+    trending,
+    topRated,
+    recent
 
         trendingMoviesData,
         trendingTVData,
