@@ -35,6 +35,12 @@ const suggestions =
 const popularMovies =
     document.getElementById("popularMovies");
 
+const christmasMovies =
+    document.getElementById("christmasMovies");
+
+const christmasTV =
+    document.getElementById("christmasTV");
+
 const trendingMovies =
     document.getElementById("trendingMovies");
 
