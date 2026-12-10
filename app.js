@@ -259,6 +259,22 @@ async function loadHome() {
             "/trending/all/week"
         ),
 
+           tmdbRequest(
+        "/discover/movie",
+        {
+            with_keywords: "207317",
+            sort_by: "popularity.desc"
+        }
+    ),
+
+    tmdbRequest(
+        "/discover/tv",
+        {
+            with_keywords: "207317",
+            sort_by: "popularity.desc"
+        }
+    ),
+
         tmdbRequest(
             "/trending/all/day"
         ),
@@ -428,6 +444,16 @@ async function loadHome() {
         popularMovies,
         popular?.results || []
     );
+
+   renderMovieRow(
+    christmasMovies,
+    christmasMovieData?.results || []
+);
+
+renderMovieRow(
+    christmasTV,
+    christmasTVData?.results || []
+);
 
 
     renderMovieRow(
