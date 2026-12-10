@@ -11,6 +11,55 @@ const BASE_PATH = "/simpleestream/";
 const TMDB_IMAGE = "https://image.tmdb.org/t/p/w780";
 const TMDB_BACKDROP = "https://image.tmdb.org/t/p/original";
 
+/* CHRISTMAS MOVIE WHITELIST */
+
+const CHRISTMAS_MOVIES = [
+    { title: "Home Alone", year: 1990 },
+    { title: "Home Alone 2: Lost in New York", year: 1992 },
+    { title: "Elf", year: 2003 },
+    { title: "The Polar Express", year: 2004 },
+    { title: "How the Grinch Stole Christmas", year: 2000 },
+    { title: "The Grinch", year: 2018 },
+    { title: "Klaus", year: 2019 },
+    { title: "The Christmas Chronicles", year: 2018 },
+    { title: "The Christmas Chronicles 2", year: 2020 },
+    { title: "Arthur Christmas", year: 2011 },
+    { title: "The Santa Clause", year: 1994 },
+    { title: "The Santa Clause 2", year: 2002 },
+    { title: "The Santa Clause 3: The Escape Clause", year: 2006 },
+    { title: "National Lampoon's Christmas Vacation", year: 1989 },
+    { title: "A Christmas Story", year: 1983 },
+    { title: "Jingle All the Way", year: 1996 },
+    { title: "The Muppet Christmas Carol", year: 1992 },
+    { title: "Love Actually", year: 2003 },
+    { title: "The Holiday", year: 2006 },
+    { title: "It's a Wonderful Life", year: 1946 },
+    { title: "Miracle on 34th Street", year: 1994 },
+    { title: "Scrooged", year: 1988 },
+    { title: "Christmas with the Kranks", year: 2004 },
+    { title: "Four Christmases", year: 2008 },
+    { title: "Last Christmas", year: 2019 },
+    { title: "Spirited", year: 2022 },
+    { title: "Jingle Jangle: A Christmas Journey", year: 2020 },
+    { title: "The Nightmare Before Christmas", year: 1993 }
+];
+
+
+/* CHRISTMAS TV WHITELIST */
+
+const CHRISTMAS_TV_SHOWS = [
+    { title: "The Santa Clauses", year: 2022 },
+    { title: "Dash & Lily", year: 2020 },
+    { title: "Home for Christmas", year: 2019 },
+    { title: "Merry Happy Whatever", year: 2019 },
+    { title: "I Hate Christmas", year: 2022 },
+    { title: "A Storm for Christmas", year: 2022 },
+    { title: "Christmas Flow", year: 2021 },
+    { title: "Over Christmas", year: 2020 },
+    { title: "The Moodys", year: 2019 },
+    { title: "A Moody Christmas", year: 2012 }
+];
+
 
 /* =========================================================
    DOM
@@ -182,6 +231,82 @@ async function tmdbRequest(
     }
 }
 
+/* =========================================================
+   CURATED CHRISTMAS TITLE LOADER
+========================================================= */
+
+async function loadCuratedChristmasTitles(type, titles) {
+
+    const results = new Array(titles.length);
+
+    let nextIndex = 0;
+
+    function normaliseTitle(title) {
+        return String(title || "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    async function worker() {
+
+        while (true) {
+
+            const index = nextIndex++;
+
+            if (index >= titles.length) {
+                return;
+            }
+
+            const entry = titles[index];
+
+            const searchData = await tmdbRequest(
+                `/search/${type}`,
+                {
+                    query: entry.title,
+                    include_adult: false
+                }
+            );
+
+            const expectedTitle =
+                normaliseTitle(entry.title);
+
+            const matchingTitle =
+                (searchData?.results || []).find(item => {
+
+                    const resultTitle =
+                        type === "movie"
+                            ? item.title
+                            : item.name;
+
+                    const releaseDate =
+                        type === "movie"
+                            ? item.release_date
+                            : item.first_air_date;
+
+                    return (
+                        normaliseTitle(resultTitle) === expectedTitle &&
+                        releaseDate?.startsWith(String(entry.year))
+                    );
+                });
+
+            results[index] = matchingTitle || null;
+        }
+    }
+
+    // Limit simultaneous requests to avoid flooding TMDB.
+    const workerCount = Math.min(3, titles.length);
+
+    await Promise.all(
+        Array.from(
+            { length: workerCount },
+            () => worker()
+        )
+    );
+
+    return results.filter(
+        item => item && item.poster_path
+    );
+}
 
 /* =========================================================
    HOME DATA
@@ -469,52 +594,60 @@ if (christmasTVSection) {
         recent?.results || []
     );
 
-   // CHRISTMAS CATALOGUE
+   /* CHRISTMAS CATALOGUE */
 
 if (
     christmasSeason &&
     christmasMovies &&
     christmasTV
 ) {
-    const [
-        christmasMovieData,
-        christmasTVData
-    ] = await Promise.all([
 
-        tmdbRequest(
-            "/discover/movie",
-            {
-                with_keywords: "207317",
-                sort_by: "popularity.desc"
-            }
+    Promise.all([
+
+        loadCuratedChristmasTitles(
+            "movie",
+            CHRISTMAS_MOVIES
         ),
 
-        tmdbRequest(
-            "/discover/tv",
-            {
-                with_keywords: "207317",
-                sort_by: "popularity.desc"
-            }
+        loadCuratedChristmasTitles(
+            "tv",
+            CHRISTMAS_TV_SHOWS
         )
 
-    ]);
+    ]).then(([movieResults, tvResults]) => {
 
-    const movies =
-        christmasMovieData?.results || [];
+        renderMovieRow(
+            christmasMovies,
+            movieResults
+        );
 
-    const shows =
-        christmasTVData?.results || [];
+        renderMovieRow(
+            christmasTV,
+            tvResults
+        );
 
-    renderMovieRow(christmasMovies, movies);
-    renderMovieRow(christmasTV, shows);
+        if (
+            christmasMoviesSection &&
+            movieResults.length
+        ) {
+            christmasMoviesSection.style.display = "";
+        }
 
-    if (christmasMoviesSection && movies.length) {
-        christmasMoviesSection.style.display = "";
-    }
+        if (
+            christmasTVSection &&
+            tvResults.length
+        ) {
+            christmasTVSection.style.display = "";
+        }
 
-    if (christmasTVSection && shows.length) {
-        christmasTVSection.style.display = "";
-    }
+    }).catch(error => {
+
+        console.error(
+            "Christmas catalogue failed:",
+            error
+        );
+
+    });
 }
 
     /* HERO */
