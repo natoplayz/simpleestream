@@ -1774,3 +1774,86 @@ input:focus {
     }
 
 }
+
+/* =========================================
+   CHRISTMAS SECTION STYLING
+========================================= */
+
+.christmas-section {
+    position: relative;
+    isolation: isolate;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: linear-gradient(
+        180deg,
+        rgba(20, 65, 35, 0.12),
+        transparent 70%
+    );
+}
+
+.christmas-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.25;
+
+    background-image:
+        radial-gradient(
+            circle,
+            white 1px,
+            transparent 1.8px
+        ),
+        radial-gradient(
+            circle,
+            rgba(255,255,255,0.8) 1px,
+            transparent 2px
+        );
+
+    background-size: 130px 130px, 210px 210px;
+    background-position: 0 0, 70px 40px;
+
+    animation: christmasSnow 16s linear infinite;
+}
+
+.christmas-section > * {
+    position: relative;
+    z-index: 1;
+}
+
+.christmas-section .section-heading h2::before {
+    content: "🎄";
+    margin-right: 9px;
+    font-size: 0.85em;
+}
+
+.christmas-section .section-heading h2::after {
+    content: "";
+    display: block;
+    width: 45px;
+    height: 2px;
+    margin-top: 8px;
+    background: linear-gradient(
+        90deg,
+        #b51f32,
+        #23854a
+    );
+    border-radius: 5px;
+}
+
+@keyframes christmasSnow {
+    from {
+        background-position: 0 0, 70px 40px;
+    }
+
+    to {
+        background-position: 0 300px, 70px 440px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-section::before {
+        animation: none;
+    }
+}
